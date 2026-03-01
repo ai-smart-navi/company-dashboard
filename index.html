@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 企業比較ダッシュボード — 就活をもっとスマートに</title>
+    <meta name="description" content="就活生向け企業比較ツール。気になる企業をレーダーチャートとテーブルで比較・整理できるダッシュボード。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Noto+Sans+JP:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="header-left">
+            <h1 class="logo">
+                <span class="logo-icon">🔍</span>
+                <span class="logo-text">企業比較ダッシュボード</span>
+            </h1>
+            <span class="logo-badge">就活生向け</span>
+        </div>
+        <div class="header-right">
+            <button class="btn btn-ghost" id="themeToggle" title="テーマ切替">
+                🌙 <span class="btn-label">ダーク</span>
+            </button>
+            <button class="btn btn-ghost" id="infoBtn" title="データについて">
+                📊 <span class="btn-label">算出根拠</span>
+            </button>
+            <button class="btn btn-ghost" id="importBtn" title="データ読み込み">
+                📥 <span class="btn-label">読込</span>
+            </button>
+            <button class="btn btn-ghost" id="exportBtn" title="データ書き出し">
+                📤 <span class="btn-label">書出</span>
+            </button>
+            <button class="btn btn-ghost" id="resetBtn" title="全データリセット" style="color:var(--danger)">
+                🗑️ <span class="btn-label">リセット</span>
+            </button>
+            <button class="btn btn-primary" id="addCompanyBtn">
+                ＋ 企業を追加
+            </button>
+        </div>
+    </header>
+
+    <!-- Empty State -->
+    <section class="empty-state" id="emptyState">
+        <div class="empty-icon">🏢</div>
+        <h2>まだ企業が追加されていません</h2>
+        <p>「＋ 企業を追加」ボタンから気になる企業を登録して、比較を始めましょう！</p>
+        <button class="btn btn-primary btn-lg" id="emptyAddBtn">＋ 最初の企業を追加する</button>
+    </section>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent" style="display:none;">
+
+        <!-- Compare Slots (【4】比較枠) -->
+        <div class="compare-slots" id="compareSlots">
+            <span class="slots-label">📊 比較中:</span>
+            <div class="slots-list" id="slotsList"></div>
+        </div>
+
+        <!-- View Tabs -->
+        <nav class="view-tabs">
+            <button class="view-tab active" data-view="radar" id="tabRadar">📊 チャート</button>
+            <button class="view-tab" data-view="table" id="tabTable">📋 テーブル</button>
+            <button class="view-tab" data-view="ranking" id="tabRanking">🏆 おすすめ</button>
+            <button class="view-tab" data-view="guide" id="tabGuide">📖 使い方</button>
+        </nav>
+
+        <!-- Radar Chart View -->
+        <section class="view-panel" id="viewRadar">
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="chart-legend" id="chartLegend"></div>
+                <div class="chart-ref-table">
+                    <h4 class="chart-ref-title">📏 スコアの目安</h4>
+                    <table class="ref-table">
+                        <thead>
+                            <tr>
+                                <th>スコア</th>
+                                <th>💰 年収</th>
+                                <th>⏰ WLB</th>
+                                <th>📉 定着率</th>
+                                <th>🏖️ 福利厚生</th>
+                                <th>📈 成長性</th>
+                                <th>🎓 研修</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="ref-score">100</td>
+                                <td>2,000万+</td>
+                                <td>残業なし</td>
+                                <td>離職率0%</td>
+                                <td>最高水準</td>
+                                <td>超急成長</td>
+                                <td>最高水準</td>
+                            </tr>
+                            <tr>
+                                <td class="ref-score">80</td>
+                                <td>~800万</td>
+                                <td>月~15h</td>
+                                <td>離職率~4%</td>
+                                <td>非常に充実</td>
+                                <td>高成長</td>
+                                <td>充実</td>
+                            </tr>
+                            <tr>
+                                <td class="ref-score">60</td>
+                                <td>~480万</td>
+                                <td>月~35h</td>
+                                <td>離職率~13%</td>
+                                <td>普通</td>
+                                <td>安定</td>
+                                <td>普通</td>
+                            </tr>
+                            <tr>
+                                <td class="ref-score">40</td>
+                                <td>~400万</td>
+                                <td>月~50h</td>
+                                <td>離職率~20%</td>
+                                <td>最低限</td>
+                                <td>横ばい</td>
+                                <td>少ない</td>
+                            </tr>
+                            <tr>
+                                <td class="ref-score">20</td>
+                                <td>~300万</td>
+                                <td>激務</td>
+                                <td>離職率30%+</td>
+                                <td>ほぼなし</td>
+                                <td>縮小</td>
+                                <td>ほぼなし</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Table View -->
+        <section class="view-panel" id="viewTable" style="display:none;">
+            <div class="table-wrapper">
+                <table class="compare-table" id="compareTable">
+                    <thead>
+                        <tr id="tableHeader"></tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Ranking View -->
+        <section class="view-panel" id="viewRanking" style="display:none;">
+            <div class="ranking-container">
+                <!-- 【1】必須条件フィルタ -->
+                <div class="filter-panel">
+                    <h3 class="filter-title">🚫 足切り条件（必須条件）</h3>
+                    <p class="filter-desc">以下の条件を満たさない企業はランキングから除外されます。</p>
+                    <div class="filter-grid">
+                        <label class="filter-check">
+                            <input type="checkbox" id="filterNoTransfer"> 転勤なし
+                        </label>
+                        <label class="filter-check">
+                            <input type="checkbox" id="filterRemote"> リモート可
+                        </label>
+                        <div class="filter-select-group">
+                            <label>勤務地</label>
+                            <select class="filter-select" id="filterLocation">
+                                <option value="">全国（指定なし）</option>
+                                <option value="東京">東京</option>
+                                <option value="関東">関東</option>
+                                <option value="関西">関西</option>
+                                <option value="その他">その他</option>
+                            </select>
+                        </div>
+                        <div class="filter-slider-group">
+                            <label>残業上限: <strong id="filterOvertimeVal">80</strong>h/月 以下</label>
+                            <input type="range" min="0" max="80" value="80" class="slider" id="filterOvertime">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Priority Panel -->
+                <div class="priority-panel">
+                    <h3 class="priority-title">🎯 あなたの優先度を設定</h3>
+                    <p class="priority-desc">重視する指標に重み付けをして、あなたに最適な企業をランキング表示します。</p>
+                    <div class="priority-grid">
+                        <div class="priority-item">
+                            <span class="priority-rank">🥇 第一希望</span>
+                            <select class="priority-select" id="prio1">
+                                <option value="salary">💰 年収</option>
+                                <option value="wlb">⏰ WLB</option>
+                                <option value="retention">📉 定着率</option>
+                                <option value="benefits">🏖️ 福利厚生</option>
+                                <option value="growth">📈 成長性</option>
+                                <option value="training">🎓 研修</option>
+                            </select>
+                            <span class="priority-weight">×3.0</span>
+                        </div>
+                        <div class="priority-item">
+                            <span class="priority-rank">🥈 第二希望</span>
+                            <select class="priority-select" id="prio2">
+                                <option value="wlb">⏰ WLB</option>
+                                <option value="salary">💰 年収</option>
+                                <option value="retention">📉 定着率</option>
+                                <option value="benefits">🏖️ 福利厚生</option>
+                                <option value="growth">📈 成長性</option>
+                                <option value="training">🎓 研修</option>
+                            </select>
+                            <span class="priority-weight">×2.0</span>
+                        </div>
+                        <div class="priority-item">
+                            <span class="priority-rank">🥉 第三希望</span>
+                            <select class="priority-select" id="prio3">
+                                <option value="retention">📉 定着率</option>
+                                <option value="salary">💰 年収</option>
+                                <option value="wlb">⏰ WLB</option>
+                                <option value="benefits">🏖️ 福利厚生</option>
+                                <option value="growth">📈 成長性</option>
+                                <option value="training">🎓 研修</option>
+                            </select>
+                            <span class="priority-weight">×1.5</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="ranking-list" id="rankingList"></div>
+            </div>
+        </section>
+
+        <!-- Guide View -->
+        <section class="view-panel" id="viewGuide" style="display:none;">
+            <div class="guide-container">
+                <h2 class="guide-main-title">📖 使い方ガイド</h2>
+                <div class="guide-steps">
+                    <div class="guide-step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>企業を追加する</h3>
+                            <p>右上の「＋
+                                企業を追加」をクリック。企業名を入力するとプリセット候補が表示されます。<strong>約380社のIT企業</strong>がワンクリックで追加可能！略称（ACN→アクセンチュア等）でも検索OK。
+                            </p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>スコアを確認・調整</h3>
+                            <p>プリセットは有価証券報告書・OpenWork・就職四季報を元にした<strong>参考値</strong>です。スライダーで自由に調整でき、業界平均との差分がリアルタイムで表示されます。
+                            </p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>レーダーチャートで比較</h3>
+                            <p>「比較に追加」ボタンで最大5社をチャートに表示。<strong>IT業界平均ライン</strong>と重ねて、各社の強み弱みが一目瞭然。</p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>足切り条件 + おすすめランキング</h3>
+                            <p>🏆タブで「<strong>転勤なし」「リモート可」</strong>等の必須条件を設定して足切り。さらに優先度ランキングで、あなたに最適な企業を発見。</p>
+                        </div>
+                    </div>
+                    <div class="guide-step">
+                        <div class="step-number">5</div>
+                        <div class="step-content">
+                            <h3>データを保存・共有</h3>
+                            <p>データはブラウザに<strong>自動保存</strong>。「📤 書出」でJSONバックアップ、「📥 読込」で復元。インポート時はデータ検証も自動で行います。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="guide-tips">
+                    <h3>💡 活用のコツ</h3>
+                    <ul>
+                        <li>略称でも検索可能（ACN→アクセンチュア, NRI→野村総研 等）</li>
+                        <li>メモ欄に説明会・OB訪問の感想を書いておくと後で役立つ</li>
+                        <li>テーブルビューで列ヘッダーをクリックするとソートできる</li>
+                        <li>「📊 算出根拠」ボタンでスコアの出典・算出方法が確認可能</li>
+                        <li>各カードの「🌐公式」ボタンから企業サイトに直接アクセス</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Company Cards -->
+        <section class="cards-section">
+            <h2 class="section-title">登録企業一覧</h2>
+            <div class="cards-grid" id="cardsGrid"></div>
+        </section>
+    </main>
+
+    <!-- Modal Overlay (company add/edit) -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="companyModal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">企業を追加</h2>
+                <button class="modal-close" id="modalClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group" style="position:relative;">
+                    <label for="companyName">企業名 <span class="required">*</span></label>
+                    <input type="text" id="companyName" placeholder="企業名を入力（例: Google → サジェスト表示）" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="companyIndustry">業界</label>
+                    <input type="text" id="companyIndustry" placeholder="例: 自動車メーカー" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="companyMemo">メモ・気になる点</label>
+                    <textarea id="companyMemo" rows="3" placeholder="説明会で聞いたこと、OB訪問の感想など"></textarea>
+                </div>
+
+                <!-- 【3】データ信頼性 -->
+                <div class="form-group">
+                    <label for="companySourceUrl">出典URL（任意）</label>
+                    <input type="text" id="companySourceUrl" placeholder="https://..." autocomplete="off">
+                </div>
+
+                <h3 class="slider-section-title">評価スコア（1〜100）</h3>
+                <div class="slider-group">
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>💰 年収</span>
+                            <span class="slider-value" id="val-salary">50</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="50" class="slider score-slider" id="slider-salary"
+                            data-key="salary">
+                        <div class="slider-meta">
+                            <span class="slider-hint">初任給・平均年収の高さ</span>
+                            <input type="number" class="slider-num-input" min="1" max="100" value="50"
+                                data-key="salary">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>⏰ ワークライフバランス</span>
+                            <span class="slider-value" id="val-wlb">50</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="50" class="slider score-slider" id="slider-wlb"
+                            data-key="wlb">
+                        <div class="slider-meta">
+                            <span class="slider-hint">残業の少なさ・柔軟な働き方</span>
+                            <input type="number" class="slider-num-input" min="1" max="100" value="50" data-key="wlb">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>📉 定着率</span>
+                            <span class="slider-value" id="val-retention">50</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="50" class="slider score-slider"
+                            id="slider-retention" data-key="retention">
+                        <div class="slider-meta">
+                            <span class="slider-hint">離職率の低さ・社員の満足度</span>
+                            <input type="number" class="slider-num-input" min="1" max="100" value="50"
+                                data-key="retention">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>🏖️ 休暇・福利厚生</span>
+                            <span class="slider-value" id="val-benefits">50</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="50" class="slider score-slider"
+                            id="slider-benefits" data-key="benefits">
+                        <div class="slider-meta">
+                            <span class="slider-hint">有給取得率・住宅手当・各種制度</span>
+                            <input type="number" class="slider-num-input" min="1" max="100" value="50"
+                                data-key="benefits">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>📈 成長性</span>
+                            <span class="slider-value" id="val-growth">50</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="50" class="slider score-slider" id="slider-growth"
+                            data-key="growth">
+                        <div class="slider-meta">
+                            <span class="slider-hint">業績の伸び・将来性</span>
+                            <input type="number" class="slider-num-input" min="1" max="100" value="50"
+                                data-key="growth">
+                        </div>
+                    </div>
+                    <div class="slider-item">
+                        <div class="slider-label">
+                            <span>🎓 研修・教育</span>
+                            <span class="slider-value" id="val-training">50</span>
+                        </div>
+                        <input type="range" min="1" max="100" value="50" class="slider score-slider"
+                            id="slider-training" data-key="training">
+                        <div class="slider-meta">
+                            <span class="slider-hint">新人研修・スキルアップ支援の充実度</span>
+                            <input type="number" class="slider-num-input" min="1" max="100" value="50"
+                                data-key="training">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" id="modalCancel">キャンセル</button>
+                <button class="btn btn-primary" id="modalSave">保存する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Sources / Methodology Panel -->
+    <div class="modal-overlay" id="infoOverlay">
+        <div class="modal info-modal">
+            <div class="modal-header">
+                <h2 class="modal-title">📊 データの算出根拠・出典</h2>
+                <button class="modal-close" id="infoClose">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="info-update">
+                    🕐 最終データ更新: <strong>2026年3月</strong> ｜ 収録企業数: <strong>約380社</strong>
+                </div>
+                <h3 class="info-heading">📋 各指標の算出方法</h3>
+                <div class="info-metrics">
+                    <div class="info-metric-item">
+                        <div class="info-metric-title">💰 年収スコア</div>
+                        <div class="info-metric-desc">
+                            各社の<strong>有価証券報告書</strong>記載の平均年間給与、<strong>OpenWork</strong>の年収データ、<strong>就職四季報</strong>の初任給・賞与情報を総合的に評価し、100点満点でスコア化。
+                        </div>
+                        <div class="info-metric-source">出典: 有価証券報告書(EDINET) / OpenWork / 就職四季報2026年版</div>
+                    </div>
+                    <div class="info-metric-item">
+                        <div class="info-metric-title">⏰ ワークライフバランス</div>
+                        <div class="info-metric-desc">
+                            <strong>OpenWork</strong>の残業時間データ、<strong>就職四季報</strong>の月平均残業時間、<strong>厚生労働省</strong>の働き方改革関連データを基にスコア化。リモートワーク制度の有無も加味。
+                        </div>
+                        <div class="info-metric-source">出典: OpenWork / 就職四季報 / 厚生労働省「就労条件総合調査」</div>
+                    </div>
+                    <div class="info-metric-item">
+                        <div class="info-metric-title">📉 定着率</div>
+                        <div class="info-metric-desc">
+                            <strong>就職四季報</strong>の3年後離職率、各社の<strong>CSR報告書・ESGデータ</strong>に記載の離職率、<strong>OpenWork</strong>の退職検討理由スコアを基にスコア化。
+                        </div>
+                        <div class="info-metric-source">出典: 就職四季報 / 各社CSR報告書 / OpenWork / 厚生労働省「雇用動向調査」</div>
+                    </div>
+                    <div class="info-metric-item">
+                        <div class="info-metric-title">🏖️ 福利厚生</div>
+                        <div class="info-metric-desc">
+                            <strong>就職四季報</strong>の有給取得率、住宅手当・家賃補助の有無、各社の<strong>採用ページ</strong>記載の福利厚生制度を総合的に評価。
+                        </div>
+                        <div class="info-metric-source">出典: 就職四季報 / 各社採用ページ / OpenWork</div>
+                    </div>
+                    <div class="info-metric-item">
+                        <div class="info-metric-title">📈 成長性</div>
+                        <div class="info-metric-desc">
+                            直近3〜5年間の<strong>売上高成長率</strong>、<strong>営業利益率</strong>の推移、業界全体のトレンドを基にスコア化。スタートアップは資金調達状況も加味。
+                        </div>
+                        <div class="info-metric-source">出典: 有価証券報告書(EDINET) / 各社IR情報 / 業界レポート</div>
+                    </div>
+                    <div class="info-metric-item">
+                        <div class="info-metric-title">🎓 研修・教育</div>
+                        <div class="info-metric-desc">
+                            <strong>新卒研修期間</strong>の長さ、<strong>資格取得支援制度</strong>の有無、<strong>OpenWork</strong>の成長環境スコア、各社採用ページの研修制度情報を総合評価。
+                        </div>
+                        <div class="info-metric-source">出典: 各社採用ページ / OpenWork / 就職四季報</div>
+                    </div>
+                </div>
+                <h3 class="info-heading">📚 主要データソース</h3>
+                <div class="info-sources">
+                    <div class="source-item"><span class="source-badge">公的機関</span><span>EDINET（有価証券報告書）/ 厚生労働省 /
+                            経済産業省</span></div>
+                    <div class="source-item"><span class="source-badge">企業情報</span><span>各社IR・採用ページ / CSR報告書 /
+                            統合報告書</span></div>
+                    <div class="source-item"><span class="source-badge">口コミ</span><span>OpenWork（旧Vorkers）/ 転職会議 /
+                            Lighthouse</span></div>
+                    <div class="source-item"><span class="source-badge">就活メディア</span><span>就職四季報2026年版 / 東洋経済 /
+                            日経業界地図</span></div>
+                </div>
+                <div class="info-disclaimer">
+                    ⚠️ <strong>注意:</strong>
+                    本ツールのスコアは上記データソースを基にした<strong>参考値</strong>です。企業選びの際は必ず最新の公式情報をご確認ください。スコアは自由に編集できます。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden file input for import -->
+    <input type="file" id="fileInput" accept=".json" style="display:none;">
+
+    <script src="companies-data.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
